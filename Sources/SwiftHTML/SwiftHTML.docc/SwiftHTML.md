@@ -28,8 +28,9 @@ if let paragraph = try document.select("p.greeting").first {
 ```
 
 The parser may repair malformed markup, and serialization normalizes HTML;
-output is not a byte-preserving copy of input. SwiftHTML is not a sanitizer.
-See <doc:SafetyAndOwnership> before working with untrusted content.
+output is not a byte-preserving copy of input. Parsing does not sanitize;
+use ``HTMLSanitizer`` for untrusted markup. See <doc:Sanitizing> and
+<doc:SafetyAndOwnership> before working with untrusted content.
 
 ## Topics
 
@@ -39,6 +40,7 @@ See <doc:SafetyAndOwnership> before working with untrusted content.
 - <doc:ParsingAndQuerying>
 - <doc:StructuralDOM>
 - <doc:EditingHTML>
+- <doc:Sanitizing>
 - <doc:SafetyAndOwnership>
 
 ### Documents and elements
@@ -51,3 +53,10 @@ See <doc:SafetyAndOwnership> before working with untrusted content.
 - ``HTMLTraversalReport``
 - ``HTMLTraversalError``
 - ``HTMLFailure``
+
+### Sanitizing
+
+- ``HTMLSanitizer``
+- ``HTMLSanitizerPolicy``
+- ``HTMLSanitizationResult``
+- ``HTMLSanitizerError``

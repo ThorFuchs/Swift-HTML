@@ -4,8 +4,9 @@ Understand what parsing, mutation, and element references do and do not provide.
 
 ## Input and output trust
 
-SwiftHTML parses and serializes HTML; it does not sanitize HTML, URLs, CSS,
-scripts, or SVG. Only pass markup to HTML insertion APIs when it is appropriate
+Parsing, selecting and serializing do not sanitize HTML, URLs, CSS, scripts,
+or SVG. To clean untrusted markup, use ``HTMLSanitizer`` (see <doc:Sanitizing>);
+the DOM APIs themselves never sanitize. Only pass markup to HTML insertion APIs when it is appropriate
 for the caller's trust boundary. Text and attribute setters are not general
 HTML sanitizers, particularly for raw-text elements such as `script` or
 `style`. SwiftHTML does not offer byte-preserving SVG insertion.

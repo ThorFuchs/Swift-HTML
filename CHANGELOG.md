@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Add `HTMLSanitizer` with allowlist `HTMLSanitizerPolicy` presets `.strict` and `.markdown`.
+  `sanitizeTags(_:)` cleans markup tag by tag without balancing it, for raw HTML inside
+  Markdown; `sanitizeFragment(_:)` also balances the result. Output never copies input
+  markup: allowed tags are rewritten with escaped attributes, URL schemes are checked
+  after entity decoding, and `script`, `style`, `iframe`, `svg`, `math`, event handlers,
+  inline styles and `srcset` cannot be allowed by any policy. Input size is limited.
+- The sanitizer is a `Sendable` value with a `String` in, `String` out API.
+
 ## 0.2.0 — 2026-11-21 (published)
 
 - Raise Swift tools requirement to 6.4 (CI baseline 6.4.2), with macOS 15 as the deployment floor; align other Apple platform floors with supported Xcode 27 targets.
