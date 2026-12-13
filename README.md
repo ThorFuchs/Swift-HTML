@@ -138,6 +138,23 @@ and [third-party provenance](Documentation/THIRD_PARTY.md).
 
 API reference and guides are available in the [SwiftHTML documentation](https://thorfuchs.github.io/Swift-HTML/documentation/swifthtml/).
 
+## Sanitizing untrusted HTML (unreleased)
+
+`HTMLSanitizer` removes everything a policy does not allow. It never copies
+markup from its input: allowed tags are rewritten with escaped attribute values,
+and URL schemes are checked after entity decoding. Scripts, styles, frames,
+SVG, MathML, event handlers, inline `style` and `srcset` are always removed.
+
+```swift
+let sanitizer = HTMLSanitizer(policy: .markdown)
+let clean = try sanitizer.sanitizeFragment("<p onclick=x>Hi <a href='javascript:x'>you</a></p>").html
+// <p>Hi <a>you</a></p>
+```
+
+`sanitizeTags(_:)` works tag by tag and keeps unbalanced tags, which suits
+the raw HTML of single Markdown blocks such as an opening `<details>`.
+See [Sanitizing](Sources/SwiftHTML/SwiftHTML.docc/Sanitizing.md).
+
 ## License
 
 SwiftHTML's own code is licensed under [Apache 2.0](LICENSE). Its vendored
