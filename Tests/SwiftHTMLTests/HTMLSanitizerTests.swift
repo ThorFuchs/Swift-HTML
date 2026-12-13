@@ -31,6 +31,7 @@ final class HTMLSanitizerTests: XCTestCase {
         XCTAssertEqual(try tags("</kbd>"), "</kbd>")
         XCTAssertEqual(try tags("</details>"), "</details>")
         XCTAssertEqual(try fragment("<details><summary>X"), "<details><summary>X</summary></details>")
+        XCTAssertEqual(try fragment("<p>a<b>b</p>c</b>"), "<p>a<b>b</b></p><b>c</b>")
     }
 
     func testTextIsKeptAndStrayBracketsEscaped() throws {

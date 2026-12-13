@@ -191,7 +191,10 @@ public struct HTMLSanitizer: Sendable {
         let tags = try sanitizeTags(html)
         do {
             let document = try SwiftHTMLBackend.parseBodyFragment(tags.html)
-            document.outputSettings().prettyPrint(pretty: false)
+            // The XHTML escape mode also turns off the backend's reuse of source
+            // slices, which would copy misnested input such as `<p><b>x</p>`
+            // without the end tags the parser added.
+            document.outputSettings().prettyPrint(pretty: false).escapeMode(.xhtml)
             let balanced = try document.body()?.html() ?? ""
             return HTMLSanitizationResult(
                 html: balanced,
