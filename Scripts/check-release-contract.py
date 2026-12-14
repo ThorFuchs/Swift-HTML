@@ -21,19 +21,22 @@ def main() -> None:
         ".tvOS(.v15)", ".watchOS(.v9)", '.macCatalyst("15.0")',
         ".visionOS(.v1)", '.swiftLanguageMode(.v6)', '.swiftLanguageMode(.v5)',
     )
-    require("Scripts/build-docc.sh", "version=${4:-0.2.0}", '--fallback-bundle-version "$version"')
-    require("CHANGELOG.md", "## 0.2.0", "Swift tools 6.4", "WASI")
+    require("Scripts/build-docc.sh", "version=${4:-0.3.0}", '--fallback-bundle-version "$version"')
+    require("CHANGELOG.md", "## 0.3.0", "## 0.2.0", "HTMLSanitizer", "Swift tools 6.4", "WASI")
     require(
         "README.md", "Typed structural DOM (0.2.0)", "Swift tools 6.4", "WASI",
         "Documentation/Releases/0.2.0.md", "Documentation/Qualification/0.2.0.md",
-        'from: "0.2.0"',
+        'from: "0.2.0"', 'from: "0.3.0"', "Documentation/Releases/0.3.0.md",
     )
     require("Sources/SwiftHTML/SwiftHTML.docc/SwiftHTML.md", "<doc:StructuralDOM>", "``HTMLNode``")
     require("Sources/SwiftHTML/SwiftHTML.docc/GettingStarted.md",
-            "Swift tools 6.4", "macOS 15", 'from: "0.2.0"')
+            "Swift tools 6.4", "macOS 15", 'from: "0.3.0"')
     require("Sources/SwiftHTML/SwiftHTML.docc/StructuralDOM.md", "0.2.0", "postparse", "WASI")
     require("Sources/SwiftHTML/SwiftHTML.docc/SafetyAndOwnership.md", "0.2.0", "non-Sendable")
-    require("Documentation/VALIDATION.md", "Current release line: SwiftHTML 0.2.0", "historical")
+    require("Documentation/VALIDATION.md", "Current release line: SwiftHTML 0.3.0",
+            "Previous release line: SwiftHTML 0.2.0", "historical")
+    require("Documentation/Releases/0.3.0.md", "0.3.0", "HTMLSanitizer", "Linux", "WASI", "MIT")
+    require("Sources/SwiftHTML/SwiftHTML.docc/SwiftHTML.md", "<doc:Sanitizing>")
     require("Documentation/THIRD_PARTY.md", "WASI", "NSLock", "MIT")
     require("Documentation/Releases/0.2.0.md", "0.2.0", "macOS 15", "Linux", "WASI", "MIT")
     require("Documentation/Releases/0.2.0-PUBLISHING.md", "0.2.0", "SHA", "tag", "Research Explorer")
@@ -50,6 +53,7 @@ def main() -> None:
     for path in (
         "README.md", "CHANGELOG.md",
         "Documentation/Releases/0.2.0.md",
+        "Documentation/Releases/0.3.0.md",
         "Documentation/Qualification/0.2.0.md",
         "Documentation/VALIDATION.md",
         "Sources/SwiftHTML/SwiftHTML.docc/GettingStarted.md",
@@ -68,7 +72,7 @@ def main() -> None:
             raise ValueError(f"Missing bundled third-party notice: {filename}")
     if not (ROOT / "Vendor/SwiftSoup/UPSTREAM.json").is_file():
         raise ValueError("Missing auditable vendored source identity")
-    print("SwiftHTML 0.2.0 release documentation consistency passed.")
+    print("SwiftHTML 0.3.0 release documentation consistency passed.")
 
 
 if __name__ == "__main__":
