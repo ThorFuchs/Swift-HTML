@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-14
 
 - Add `HTMLSanitizer` with allowlist `HTMLSanitizerPolicy` presets `.strict` and `.markdown`.
   `sanitizeTags(_:)` cleans markup tag by tag without balancing it, for raw HTML inside
@@ -9,6 +9,10 @@
   after entity decoding, and `script`, `style`, `iframe`, `svg`, `math`, event handlers,
   inline styles and `srcset` cannot be allowed by any policy. Input size is limited.
 - The sanitizer is a `Sendable` value with a `String` in, `String` out API.
+- Known issue: with pretty printing off, the backend can copy the source of misnested
+  input unchanged, without the end tags the parser added. `sanitizeFragment(_:)`
+  avoids this; `HTMLDocument` serialization is unchanged in 0.3.0.
+- No change to the Swift tools 6.4, platform or WASI requirements of 0.2.0.
 
 ## 0.2.0 — 2026-11-21 (published)
 

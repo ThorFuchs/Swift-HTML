@@ -4,26 +4,30 @@ SwiftHTML is a small SwiftPM library for parsing, querying, and editing HTML.
 It wraps a fixture-free SwiftSoup 2.14.4 source snapshot in an independent API.
 The library itself has no network or browser runtime dependency.
 
-**Current stable release: [SwiftHTML 0.2.0](https://github.com/ThorFuchs/Swift-HTML/releases/tag/0.2.0)**,
-published on 2026-11-21 from the verified commit
+**Current stable release: [SwiftHTML 0.3.0](https://github.com/ThorFuchs/Swift-HTML/releases/tag/0.3.0)**,
+published on 2026-12-14. It adds `HTMLSanitizer`; see the
+[0.3.0 release notes](Documentation/Releases/0.3.0.md).
+
+The previous release, SwiftHTML 0.2.0, was published on 2026-11-21 from the verified commit
 [`9e5922e1`](https://github.com/ThorFuchs/Swift-HTML/commit/9e5922e19fb45d3c97c72a57cca58adb2f799c78).
 See the [0.2.0 release notes](Documentation/Releases/0.2.0.md) and
 [source-bound qualification](Documentation/Qualification/0.2.0.md).
 
 ## Installation
 
-Add the **published 0.2.0 release** to your Swift package:
+Add the **published 0.3.0 release** to your Swift package:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-HTML.git", from: "0.2.0")
+.package(url: "https://github.com/ThorFuchs/Swift-HTML.git", from: "0.3.0")
+// The structural DOM alone needs only from: "0.2.0".
 ```
 
-For a reproducible release-specific dependency, use `exact: "0.2.0"`.
+For a reproducible release-specific dependency, use `exact: "0.3.0"`.
 Legacy consumers that must remain on the Swift 6.0/macOS 10.15
 compatibility line should pin `exact: "0.1.1"` rather than allowing
 a resolver to select a newer incompatible release.
 
-0.2.0 requires Swift tools 6.4 or later and raises the minimum macOS
+0.2.0 and later require Swift tools 6.4 or later and raises the minimum macOS
 deployment target to 15.0. The old 0.1.1 tag retains its own contract.
 
 Add `.product(name: "SwiftHTML", package: "Swift-HTML")` to your target's
@@ -113,7 +117,8 @@ escapes where required by its output syntax. HTML raw-text elements such as
 as an HTML-sanitization mechanism there. `appendHTML`, `setInnerHTML`, and `insertHTMLBefore` explicitly
 parse markup:
 only pass HTML appropriate for the caller's trust boundary. Parsing, selecting,
-and serializing do **not** sanitize untrusted HTML, URLs, CSS, scripts, or SVG.
+and serializing do **not** sanitize untrusted HTML, URLs, CSS, scripts, or SVG;
+use `HTMLSanitizer` (0.3.0) for that.
 `setInnerHTML` parses before removing existing children, preserving the element
 and its attributes. `insertHTMLBefore` uses the parent's parsing context;
 `insertTextBefore` inserts text instead of markup. Both insertions throw on a
@@ -138,7 +143,7 @@ and [third-party provenance](Documentation/THIRD_PARTY.md).
 
 API reference and guides are available in the [SwiftHTML documentation](https://thorfuchs.github.io/Swift-HTML/documentation/swifthtml/).
 
-## Sanitizing untrusted HTML (unreleased)
+## Sanitizing untrusted HTML (0.3.0)
 
 `HTMLSanitizer` removes everything a policy does not allow. It never copies
 markup from its input: allowed tags are rewritten with escaped attribute values,

@@ -1,6 +1,14 @@
 # Validation, qualification and historical integration records
 
-## Current release line: SwiftHTML 0.2.0 (2026-11-21)
+## Current release line: SwiftHTML 0.3.0 (2026-12-14)
+
+SwiftHTML 0.3.0 adds `HTMLSanitizer` and keeps the 0.2.0 compiler, platform
+and backend contract. Its source passed Linux x86_64, Apple platforms, WASI and
+documentation CI at the PR #6 head `fc5c01b`; see the
+[0.3.0 release notes](Releases/0.3.0.md). The 0.2.0 qualification below
+remains the evidence for the structural DOM and the backend snapshot.
+
+## Previous release line: SwiftHTML 0.2.0 (2026-11-21)
 
 **SwiftHTML 0.2.0 is published** as a stable
 [GitHub Release](https://github.com/ThorFuchs/Swift-HTML/releases/tag/0.2.0).

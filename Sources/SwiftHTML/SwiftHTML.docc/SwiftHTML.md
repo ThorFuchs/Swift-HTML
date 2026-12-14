@@ -11,7 +11,7 @@ text/element/comment/data nodes in original parsed order with finite
 **postparse traversal limits**, edit a shared DOM and serialize the result.
 No browser or network runtime is required.
 
-**SwiftHTML 0.2.0** requires Swift tools 6.4 or newer; the public wrapper uses
+**SwiftHTML 0.3.0**, like 0.2.0, requires Swift tools 6.4 or newer; the public wrapper uses
 Swift 6 language mode. Mutable DOM references are intentionally **not
 Sendable**. The compiler can run on macOS 15+, Linux and WASI in the
 qualified profiles described by the project. Other Apple platform minimums
