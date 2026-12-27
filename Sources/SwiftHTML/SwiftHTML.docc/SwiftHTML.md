@@ -39,6 +39,7 @@ use ``HTMLSanitizer`` for untrusted markup. See <doc:Sanitizing> and
 - <doc:GettingStarted>
 - <doc:ParsingAndQuerying>
 - <doc:StructuralDOM>
+- <doc:ReadingContent>
 - <doc:EditingHTML>
 - <doc:Sanitizing>
 - <doc:SafetyAndOwnership>
@@ -53,6 +54,12 @@ use ``HTMLSanitizer`` for untrusted markup. See <doc:Sanitizing> and
 - ``HTMLTraversalReport``
 - ``HTMLTraversalError``
 - ``HTMLFailure``
+
+### Text and tables
+
+- ``HTMLReadableTextError``
+- ``HTMLTableGrid``
+- ``HTMLTableGridError``
 
 ### Sanitizing
 

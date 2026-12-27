@@ -319,6 +319,21 @@ public final class HTMLNode {
         limits: HTMLTraversalLimits,
         _ visit: (HTMLNode, Int) throws -> Void
     ) throws -> HTMLTraversalReport {
+        try traverse(limits: limits, enter: { node, depth in
+            try visit(node, depth)
+            return true
+        }, leave: { _ in })
+    }
+
+    /// The traversal behind `walk`. `enter` returns whether to visit the children
+    /// of a node; `leave` is called after them, and only if `enter` returned true.
+    /// Skipped children do not count toward the limits.
+    @discardableResult
+    func traverse(
+        limits: HTMLTraversalLimits,
+        enter: (HTMLNode, Int) throws -> Bool,
+        leave: (HTMLNode) throws -> Void
+    ) throws -> HTMLTraversalReport {
         struct Frame {
             let node: SwiftHTMLBackend.Node
             let depth: Int
@@ -333,19 +348,22 @@ public final class HTMLNode {
             try Task.checkCancellation()
             let last = frames.count - 1
             let frame = frames[last]
+            var descends = true
 
             if frame.nextChildIndex == 0 {
                 guard visited < limits.maximumNodes else { throw HTMLTraversalError.nodeLimit }
                 guard frame.depth <= limits.maximumDepth else { throw HTMLTraversalError.depthLimit }
                 visited += 1
                 deepest = max(deepest, frame.depth)
-                try visit(HTMLNode(frame.node, owner: owner), frame.depth)
+                descends = try enter(HTMLNode(frame.node, owner: owner), frame.depth)
             }
 
             guard frame.node.childNodeSize() == frame.originalChildCount else {
                 throw HTMLTraversalError.treeChanged
             }
-            if frame.nextChildIndex < frame.originalChildCount {
+            if !descends {
+                frames.removeLast()
+            } else if frame.nextChildIndex < frame.originalChildCount {
                 let nextDepth = frame.depth + 1
                 guard nextDepth <= limits.maximumDepth else { throw HTMLTraversalError.depthLimit }
                 frames[last].nextChildIndex += 1
@@ -353,6 +371,7 @@ public final class HTMLNode {
                 frames.append(Frame(node: child, depth: nextDepth, originalChildCount: child.childNodeSize()))
             } else {
                 frames.removeLast()
+                try leave(HTMLNode(frame.node, owner: owner))
             }
         }
         return HTMLTraversalReport(visitedNodes: visited, maximumDepth: deepest)
