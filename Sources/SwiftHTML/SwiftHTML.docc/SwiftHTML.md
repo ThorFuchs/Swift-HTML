@@ -52,6 +52,7 @@ use ``HTMLSanitizer`` for untrusted markup. See <doc:Sanitizing> and
 - ``HTMLNodeKind``
 - ``HTMLTraversalLimits``
 - ``HTMLTraversalReport``
+- ``HTMLTraversalStep``
 - ``HTMLTraversalError``
 - ``HTMLFailure``
 

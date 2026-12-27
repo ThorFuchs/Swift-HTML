@@ -43,6 +43,42 @@ final class StructuralDOMTests: XCTestCase {
         XCTAssertEqual(section.node.child(at: 1)?.element?.tagName, "b")
     }
 
+    func testTraversalSkipsSubtreesAndReportsEnds() throws {
+        let doc = try HTMLDocument.parseFragment("<section><nav><a>x</a></nav><p>a<b></b></p>c</section>")
+        let section = try XCTUnwrap(doc.select("section").first)
+        var events: [String] = []
+        let report = try section.node.traverse(limits: .init(maximumNodes: 6, maximumDepth: 2), enter: { node, depth in
+            events.append("\(depth)\(node.name)")
+            return node.name == "nav" ? .skipChildren : .visitChildren
+        }, leave: { events.append("/" + $0.name) })
+        XCTAssertEqual(events, ["0section", "1nav", "1p", "2#text", "/#text", "2b", "/b", "/p", "1#text", "/#text", "/section"])
+        // The two nodes below nav fit neither limit and are not counted.
+        XCTAssertEqual(report, try section.node.traverse(limits: .init(), enter: { node, _ in
+            node.name == "nav" ? .skipChildren : .visitChildren
+        }))
+        XCTAssertEqual(report.visitedNodes, 6)
+        XCTAssertThrowsError(try section.node.traverse(limits: .init(maximumNodes: 6), enter: { _, _ in .visitChildren })) {
+            XCTAssertEqual($0 as? HTMLTraversalError, .nodeLimit)
+        }
+    }
+
+    func testTraversalCanSkipTheRoot() throws {
+        let doc = try HTMLDocument.parseFragment("<p>a</p>")
+        var ends = 0
+        let report = try doc.rootNode.traverse(limits: .init(), enter: { _, _ in .skipChildren }, leave: { _ in ends += 1 })
+        XCTAssertEqual(report.visitedNodes, 1)
+        XCTAssertEqual(ends, 0)
+    }
+
+    func testTokensOfListAttributes() throws {
+        let doc = try HTMLDocument.parseFragment("<p class='\n b a\tb  A\u{A0}c ' rel=''>x</p>")
+        let element = try XCTUnwrap(doc.select("p").first)
+        // A no-break space does not separate words in HTML.
+        XCTAssertEqual(try element.tokens(of: "class"), ["b", "a", "A\u{A0}c"])
+        XCTAssertEqual(try element.tokens(of: "rel"), [])
+        XCTAssertEqual(try element.tokens(of: "typeof"), [])
+    }
+
     func testParentAndSiblingRelationshipsKeepOwner() throws {
         let doc = try HTMLDocument.parseFragment("<main>alpha<strong>bold</strong>omega</main>")
         let main = try XCTUnwrap(doc.select("main").first)

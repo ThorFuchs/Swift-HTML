@@ -51,13 +51,15 @@ extension HTMLNode {
             startsPreformatted = false
             if let text = node.wholeText {
                 try builder.append(text, preformatted: preformattedDepth > 0, afterPreTag: followsPreTag)
-                return false
+                return .skipChildren
             }
-            guard let element = node.element else { return node.kind == .document }
+            guard let element = node.element else {
+                return node.kind == .document ? .visitChildren : .skipChildren
+            }
             let name = element.tagName
             if depth > 0 {
-                if ReadableTextRules.neverRendered.contains(name) { return false }
-                if try isExcluded(element) { return false }
+                if ReadableTextRules.neverRendered.contains(name) { return .skipChildren }
+                if try isExcluded(element) { return .skipChildren }
             }
             if name == "br" {
                 builder.lineBreak()
@@ -72,7 +74,7 @@ extension HTMLNode {
                 preformattedDepth += 1
                 startsPreformatted = true
             }
-            return true
+            return .visitChildren
         }, leave: { node in
             guard let name = node.element?.tagName else { return }
             if name == "pre" { preformattedDepth -= 1 }
