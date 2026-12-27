@@ -71,6 +71,25 @@ print(report.visitedNodes, report.maximumDepth)
 - Use `node.childCount` and `node.child(at:)` for individual nodes, or
   `node.children(maximumCount:)` only with a deliberate allocation budget.
 
+### Leave out parts of the tree
+
+`walk` visits every node. Use ``HTMLNode/traverse(limits:enter:leave:)`` (after
+0.4.0) to skip what is below a node, or to act when a node ends. This collects
+the links of an article without those in its navigation:
+
+~~~swift
+var links: [String] = []
+try doc.rootNode.traverse(limits: limits, enter: { node, _ in
+    guard let element = node.element else { return .visitChildren }
+    if try element.tokens(of: "class").contains("navbox") { return .skipChildren }
+    if element.tagName == "a", let target = try element.attribute("href") { links.append(target) }
+    return .visitChildren
+})
+~~~
+
+Skipped nodes do not count toward the limits. `leave` is called after the
+children of a node, but not for a node whose children were skipped.
+
 These are **postparse** limits. Parsing into a DOM may already have consumed
 more CPU or memory. Callers must separately bound input bytes, deadlines,
 and the size of extracted values. This library does not claim general HTML

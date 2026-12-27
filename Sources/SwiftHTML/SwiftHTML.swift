@@ -124,6 +124,17 @@ public final class HTMLElement {
         catch { throw HTMLFailure.operation(String(describing: error)) }
     }
 
+    /// The words of an attribute that holds a list, such as `class`, `rel` or
+    /// `typeof`: separated by ASCII white space, in order, each once.
+    /// Empty if the attribute is missing. Upper and lower case are kept apart.
+    public func tokens(of name: String) throws -> [String] {
+        guard let value = try attribute(name) else { return [] }
+        var seen: Set<String> = []
+        return value.utf8.split { [0x20, 0x09, 0x0A, 0x0C, 0x0D].contains($0) }
+            .map { String(Substring($0)) }
+            .filter { seen.insert($0).inserted }
+    }
+
     /// Sets or replaces an attribute on this element.
     public func setAttribute(_ name: String, value: String) throws {
         do { try element.attr(name, value) }
@@ -228,6 +239,13 @@ public struct HTMLTraversalLimits: Sendable, Equatable {
     }
 }
 
+/// What a traversal does after it has entered a node.
+public enum HTMLTraversalStep: Sendable, Equatable {
+    case visitChildren
+    /// Continue after the node, without the nodes below it.
+    case skipChildren
+}
+
 /// Aggregate evidence for a successfully completed bounded DOM traversal.
 public struct HTMLTraversalReport: Sendable, Equatable {
     public let visitedNodes: Int
@@ -321,18 +339,29 @@ public final class HTMLNode {
     ) throws -> HTMLTraversalReport {
         try traverse(limits: limits, enter: { node, depth in
             try visit(node, depth)
-            return true
-        }, leave: { _ in })
+            return .visitChildren
+        })
     }
 
-    /// The traversal behind `walk`. `enter` returns whether to visit the children
-    /// of a node; `leave` is called after them, and only if `enter` returned true.
-    /// Skipped children do not count toward the limits.
+    /// Like ``walk(limits:_:)``, but can leave out what is below a node, and
+    /// reports the end of a node as well as its start.
+    ///
+    /// Skipped children do not count toward the limits. As with `walk`, the
+    /// closures must not change the tree.
+    ///
+    /// - Parameters:
+    ///   - limits: The traversal budget.
+    ///   - enter: Called with each node and its depth, before its children.
+    ///     Returns whether to visit them.
+    ///   - leave: Called after the children of a node, also if it has none, but
+    ///     not for a node whose children were skipped.
+    /// - Throws: ``HTMLTraversalError``, `CancellationError`, or an error thrown
+    ///   by one of the closures.
     @discardableResult
-    func traverse(
+    public func traverse(
         limits: HTMLTraversalLimits,
-        enter: (HTMLNode, Int) throws -> Bool,
-        leave: (HTMLNode) throws -> Void
+        enter: (HTMLNode, Int) throws -> HTMLTraversalStep,
+        leave: (HTMLNode) throws -> Void = { _ in }
     ) throws -> HTMLTraversalReport {
         struct Frame {
             let node: SwiftHTMLBackend.Node
@@ -348,20 +377,20 @@ public final class HTMLNode {
             try Task.checkCancellation()
             let last = frames.count - 1
             let frame = frames[last]
-            var descends = true
+            var step = HTMLTraversalStep.visitChildren
 
             if frame.nextChildIndex == 0 {
                 guard visited < limits.maximumNodes else { throw HTMLTraversalError.nodeLimit }
                 guard frame.depth <= limits.maximumDepth else { throw HTMLTraversalError.depthLimit }
                 visited += 1
                 deepest = max(deepest, frame.depth)
-                descends = try enter(HTMLNode(frame.node, owner: owner), frame.depth)
+                step = try enter(HTMLNode(frame.node, owner: owner), frame.depth)
             }
 
             guard frame.node.childNodeSize() == frame.originalChildCount else {
                 throw HTMLTraversalError.treeChanged
             }
-            if !descends {
+            if step == .skipChildren {
                 frames.removeLast()
             } else if frame.nextChildIndex < frame.originalChildCount {
                 let nextDepth = frame.depth + 1

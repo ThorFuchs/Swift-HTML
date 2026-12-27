@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `HTMLNode.traverse(limits:enter:leave:)` walks a tree like `walk`, but can skip what is
+  below a node and also reports the end of each node.
+- `HTMLElement.tokens(of:)` reads attributes that hold a list of words, such as `class`.
+
 ## 0.4.0 — 2026-12-27
 
 - `HTMLSanitizationResult.removedElementDetails` counts removed elements by name and
