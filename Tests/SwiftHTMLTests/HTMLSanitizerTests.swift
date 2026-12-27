@@ -81,6 +81,44 @@ final class HTMLSanitizerTests: XCTestCase {
         XCTAssertTrue(result.removedAnything)
     }
 
+    func testReportsRemovedElementsByName() throws {
+        let html = "<FONT>a</FONT><font>b</font><math><mi>x</mi></math><math/>"
+            + "<svg><script>s</script></svg><script>t</script><input><p>c</p>"
+        for result in [try markdown.sanitizeTags(html), try markdown.sanitizeFragment(html)] {
+            let details = result.removedElementDetails
+            XCTAssertEqual(details.tagsOnly.byName, ["font": 2, "input": 1])
+            XCTAssertEqual(details.withContent.byName, ["math": 2, "svg": 1, "script": 1])
+            XCTAssertEqual(details.tagsOnly.other, 0)
+            XCTAssertEqual(details.withContent.other, 0)
+            XCTAssertEqual(details.tagsOnly.total, 3)
+            XCTAssertEqual(details.withContent.total, 4)
+            XCTAssertEqual(result.removedElements, 7)
+        }
+        XCTAssertEqual(try markdown.sanitizeTags("a<plaintext>b<i>").removedElementDetails.withContent.byName,
+                       ["plaintext": 1])
+        XCTAssertEqual(try markdown.sanitizeTags("<p>a</p>").removedElements, 0)
+        XCTAssertNotEqual(try markdown.sanitizeTags("<font></font>"), try markdown.sanitizeTags("<blink></blink>"))
+    }
+
+    func testRemovedElementNamesAreLimited() throws {
+        typealias Counts = HTMLRemovedElements.Counts
+        let longest = String(repeating: "a", count: Counts.maximumNameBytes)
+        var html = "<\(longest)><\(longest)a>"
+        for number in 0..<100 { html += "<x-\(number)>" }
+        html += "<x-0><math></math>"
+        let result = try markdown.sanitizeTags(html)
+        let counts = result.removedElementDetails.tagsOnly
+        XCTAssertEqual(counts.byName.count, Counts.maximumNames)
+        XCTAssertEqual(counts.byName[longest], 1)
+        XCTAssertNil(counts.byName[longest + "a"])
+        XCTAssertEqual(counts.byName["x-0"], 2)
+        XCTAssertEqual(counts.byName.values.reduce(0, +) + counts.other, counts.total)
+        XCTAssertEqual(counts.total, 103)
+        // Made-up names cannot push out elements that were removed with content.
+        XCTAssertEqual(result.removedElementDetails.withContent.byName, ["math": 1])
+        XCTAssertEqual(result.removedElements, 104)
+    }
+
     func testAttributesCannotBreakOutOfTags() throws {
         XCTAssertEqual(try tags("<a title='\"><script>alert(1)</script>'>x</a>"),
                        "<a title=\"&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\">x</a>")

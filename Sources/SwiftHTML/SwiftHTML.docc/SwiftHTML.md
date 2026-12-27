@@ -59,4 +59,5 @@ use ``HTMLSanitizer`` for untrusted markup. See <doc:Sanitizing> and
 - ``HTMLSanitizer``
 - ``HTMLSanitizerPolicy``
 - ``HTMLSanitizationResult``
+- ``HTMLRemovedElements``
 - ``HTMLSanitizerError``

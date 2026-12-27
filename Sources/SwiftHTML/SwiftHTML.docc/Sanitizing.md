@@ -21,6 +21,22 @@ print(result.html)              // <p>Hi <a>you</a></p>
 print(result.removedAttributes) // 2
 ```
 
+## See what was removed
+
+``HTMLSanitizationResult/removedElementDetails`` counts removed elements by name
+and separates those that lost only their tags from those that were removed with
+their content. Check the second group to find out whether text is missing:
+
+```swift
+let result = try sanitizer.sanitizeFragment("<p>Area <math><mi>a</mi></math> in <font>red</font></p>")
+result.removedElementDetails.withContent.byName // ["math": 1]
+result.removedElementDetails.tagsOnly.byName    // ["font": 1]
+result.removedElements                          // 2
+```
+
+Names come from the input, so their number and length are limited. Elements
+beyond the limits are counted in ``HTMLRemovedElements/Counts/other``.
+
 ## Two modes
 
 - ``HTMLSanitizer/sanitizeTags(_:)`` works tag by tag and does not balance the

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `HTMLSanitizationResult.removedElementDetails` counts removed elements by name and
+  separates elements that lost only their tags from elements removed with their content.
+  The number and length of listed names are limited. `removedElements` is unchanged. (#10)
+
 ## 0.3.0 — 2026-12-14
 
 - Add `HTMLSanitizer` with allowlist `HTMLSanitizerPolicy` presets `.strict` and `.markdown`.
