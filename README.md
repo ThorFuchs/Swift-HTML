@@ -4,25 +4,27 @@ SwiftHTML is a small SwiftPM library for parsing, querying, and editing HTML.
 It wraps a fixture-free SwiftSoup 2.14.4 source snapshot in an independent API.
 The library itself has no network or browser runtime dependency.
 
-**Current stable release: [SwiftHTML 0.3.0](https://github.com/ThorFuchs/Swift-HTML/releases/tag/0.3.0)**,
-published on 2026-12-14. It adds `HTMLSanitizer`; see the
-[0.3.0 release notes](Documentation/Releases/0.3.0.md).
+**Current stable release: [SwiftHTML 0.4.0](https://github.com/ThorFuchs/Swift-HTML/releases/tag/0.4.0)**,
+published on 2026-12-27. It adds readable text, table grids and the names of
+removed elements; see the [0.4.0 release notes](Documentation/Releases/0.4.0.md).
 
-The previous release, SwiftHTML 0.2.0, was published on 2026-11-21 from the verified commit
+SwiftHTML 0.3.0 added `HTMLSanitizer`; see the
+[0.3.0 release notes](Documentation/Releases/0.3.0.md). SwiftHTML 0.2.0 was published on 2026-11-21 from the verified commit
 [`9e5922e1`](https://github.com/ThorFuchs/Swift-HTML/commit/9e5922e19fb45d3c97c72a57cca58adb2f799c78).
 See the [0.2.0 release notes](Documentation/Releases/0.2.0.md) and
 [source-bound qualification](Documentation/Qualification/0.2.0.md).
 
 ## Installation
 
-Add the **published 0.3.0 release** to your Swift package:
+Add the **published 0.4.0 release** to your Swift package:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-HTML.git", from: "0.3.0")
+.package(url: "https://github.com/ThorFuchs/Swift-HTML.git", from: "0.4.0")
+// HTMLSanitizer needs from: "0.3.0".
 // The structural DOM alone needs only from: "0.2.0".
 ```
 
-For a reproducible release-specific dependency, use `exact: "0.3.0"`.
+For a reproducible release-specific dependency, use `exact: "0.4.0"`.
 Legacy consumers that must remain on the Swift 6.0/macOS 10.15
 compatibility line should pin `exact: "0.1.1"` rather than allowing
 a resolver to select a newer incompatible release.
@@ -143,7 +145,7 @@ and [third-party provenance](Documentation/THIRD_PARTY.md).
 
 API reference and guides are available in the [SwiftHTML documentation](https://thorfuchs.github.io/Swift-HTML/documentation/swifthtml/).
 
-## Readable text and tables (on `main`, after 0.3.0)
+## Readable text and tables (0.4.0)
 
 `readableText` returns the text a reader sees, without elements you leave out
 and without changing the document. `tableGrid` resolves `rowspan` and `colspan`.

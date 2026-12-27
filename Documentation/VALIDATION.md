@@ -1,6 +1,13 @@
 # Validation, qualification and historical integration records
 
-## Current release line: SwiftHTML 0.3.0 (2026-12-14)
+## Current release line: SwiftHTML 0.4.0 (2026-12-27)
+
+SwiftHTML 0.4.0 adds readable text, table grids and the names of removed
+elements, and keeps the 0.2.0 compiler, platform and backend contract. Its
+source passed Linux x86_64, macOS 15 Intel, WASI and documentation CI at the
+PR #11 head `238a09b`; see the [0.4.0 release notes](Releases/0.4.0.md).
+
+## Previous release line: SwiftHTML 0.3.0 (2026-12-14)
 
 SwiftHTML 0.3.0 adds `HTMLSanitizer` and keeps the 0.2.0 compiler, platform
 and backend contract. Its source passed Linux x86_64, Apple platforms, WASI and

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-27
 
 - `HTMLSanitizationResult.removedElementDetails` counts removed elements by name and
   separates elements that lost only their tags from elements removed with their content.
@@ -10,6 +10,7 @@
   document. `text()` is unchanged. (#9)
 - `HTMLElement.tableGrid(maximumSlots:)` resolves `rowspan` and `colspan` into an
   `HTMLTableGrid` with every cell once, its position and its row group. (#8)
+- No change to the Swift tools 6.4, platform or WASI requirements of 0.2.0.
 
 ## 0.3.0 — 2026-12-14
 
