@@ -121,12 +121,63 @@ public enum HTMLSanitizerError: Error, Sendable, Equatable {
     case balancing(String)
 }
 
+/// Which elements a sanitizer removed, counted by name.
+///
+/// An element inside content that was removed is not counted by itself: a
+/// `script` within an `svg` is part of the one removed `svg`.
+public struct HTMLRemovedElements: Sendable, Equatable {
+    /// Start tags counted by lowercase element name.
+    ///
+    /// Names come from the input. At most ``maximumNames`` different names of at
+    /// most ``maximumNameBytes`` bytes are listed, in the order they first
+    /// appear in the input. All further elements are counted in ``other``.
+    public struct Counts: Sendable, Equatable {
+        /// The largest number of different names that are listed.
+        public static let maximumNames = 64
+        /// The longest name, in UTF-8 bytes, that is listed.
+        public static let maximumNameBytes = 64
+
+        /// The number of removed elements for each listed name.
+        public private(set) var byName: [String: Int] = [:]
+        /// Removed elements whose names are not listed.
+        public private(set) var other = 0
+        /// All removed elements, listed or not.
+        public private(set) var total = 0
+
+        init() {}
+
+        mutating func add(_ name: String) {
+            total += 1
+            if let count = byName[name] {
+                byName[name] = count + 1
+            } else if byName.count < Self.maximumNames, name.utf8.count <= Self.maximumNameBytes {
+                byName[name] = 1
+            } else {
+                other += 1
+            }
+        }
+    }
+
+    /// Elements that lost only their tags. Their content was sanitized and kept.
+    public internal(set) var tagsOnly = Counts()
+    /// Elements that were removed together with their content, such as `math`
+    /// or `script`. Text can be missing from the output where they stood.
+    public internal(set) var withContent = Counts()
+
+    /// All removed elements.
+    public var total: Int { tagsOnly.total + withContent.total }
+
+    init() {}
+}
+
 /// Sanitized markup and what was removed to produce it.
 public struct HTMLSanitizationResult: Sendable, Equatable {
     /// The sanitized HTML.
     public let html: String
     /// Start tags of elements that were removed, with or without their content.
-    public let removedElements: Int
+    public var removedElements: Int { removedElementDetails.total }
+    /// The removed elements by name, separated by whether their content was kept.
+    public let removedElementDetails: HTMLRemovedElements
     /// Attributes that were removed from kept elements.
     public let removedAttributes: Int
     /// Comments, doctypes and processing instructions that were removed.
@@ -176,7 +227,7 @@ public struct HTMLSanitizer: Sendable {
         scanner.run()
         return HTMLSanitizationResult(
             html: String(decoding: scanner.output, as: UTF8.self),
-            removedElements: scanner.removedElements,
+            removedElementDetails: scanner.removedElements,
             removedAttributes: scanner.removedAttributes,
             removedOther: scanner.removedOther
         )
@@ -198,7 +249,7 @@ public struct HTMLSanitizer: Sendable {
             let balanced = try document.body()?.html() ?? ""
             return HTMLSanitizationResult(
                 html: balanced,
-                removedElements: tags.removedElements,
+                removedElementDetails: tags.removedElementDetails,
                 removedAttributes: tags.removedAttributes,
                 removedOther: tags.removedOther
             )
@@ -258,7 +309,7 @@ struct TagStreamSanitizer {
     let policy: HTMLSanitizerPolicy
     var index = 0
     var output: [UInt8] = []
-    var removedElements = 0
+    var removedElements = HTMLRemovedElements()
     var removedAttributes = 0
     var removedOther = 0
 
@@ -341,22 +392,22 @@ struct TagStreamSanitizer {
 
         let selfClosing = close > cursor && bytes[close - 1] == ASCII.slash
         if name == "plaintext" {
-            removedElements += 1
+            removedElements.withContent.add(name)
             index = bytes.count
             return true
         }
         if SanitizerRules.rawTextElements.contains(name) {
-            removedElements += 1
+            removedElements.withContent.add(name)
             skipRawText(name)
             return true
         }
         if SanitizerRules.nestedContentElements.contains(name) {
-            removedElements += 1
+            removedElements.withContent.add(name)
             if !(selfClosing && (name == "svg" || name == "math")) { skipNested(name) }
             return true
         }
         guard isAllowed(name) else {
-            removedElements += 1
+            removedElements.tagsOnly.add(name)
             return true
         }
         writeStartTag(name, attributeBytes: bytes[cursor..<close])

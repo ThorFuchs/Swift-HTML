@@ -143,6 +143,19 @@ and [third-party provenance](Documentation/THIRD_PARTY.md).
 
 API reference and guides are available in the [SwiftHTML documentation](https://thorfuchs.github.io/Swift-HTML/documentation/swifthtml/).
 
+## Readable text and tables (on `main`, after 0.3.0)
+
+`readableText` returns the text a reader sees, without elements you leave out
+and without changing the document. `tableGrid` resolves `rowspan` and `colspan`.
+
+```swift
+let text = try element.readableText(limits: HTMLTraversalLimits()) { try $0.attribute("class") == "reference" }
+let grid = try table.tableGrid()
+let cell = grid.cell(row: 1, column: 2)
+```
+
+See [Reading text and tables](Sources/SwiftHTML/SwiftHTML.docc/ReadingContent.md).
+
 ## Sanitizing untrusted HTML (0.3.0)
 
 `HTMLSanitizer` removes everything a policy does not allow. It never copies

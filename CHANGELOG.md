@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `HTMLSanitizationResult.removedElementDetails` counts removed elements by name and
+  separates elements that lost only their tags from elements removed with their content.
+  The number and length of listed names are limited. `removedElements` is unchanged. (#10)
+- `readableText(limits:maximumBytes:excluding:)` on `HTMLElement` and `HTMLNode` returns the
+  text a reader sees, without elements the caller leaves out and without changing the
+  document. `text()` is unchanged. (#9)
+- `HTMLElement.tableGrid(maximumSlots:)` resolves `rowspan` and `colspan` into an
+  `HTMLTableGrid` with every cell once, its position and its row group. (#8)
+
 ## 0.3.0 — 2026-12-14
 
 - Add `HTMLSanitizer` with allowlist `HTMLSanitizerPolicy` presets `.strict` and `.markdown`.
