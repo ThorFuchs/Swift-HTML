@@ -65,14 +65,14 @@ final class TableGridTests: XCTestCase {
         XCTAssertNil(try self.grid("<table><tr><td>a</td></tr></table>").caption)
     }
 
-    func testRowsDirectlyInTheTable() throws {
+    func testRowsInsertedIntoTheTable() throws {
         let document = try HTMLDocument.parseFragment("<table><tbody><tr><td>a</td></tr></tbody></table>")
         let table = try XCTUnwrap(document.select("table").first)
         try XCTUnwrap(document.select("tbody").first).insertHTMLBefore("<tr><td rowspan=0>x</td></tr><tr></tr>")
-        try XCTSkipUnless(table.node.child(at: 0)?.name == "tr", "The parser added a tbody")
         let grid = try table.tableGrid()
         XCTAssertEqual(try picture(grid), ["x", "x", "a"])
-        XCTAssertNil(grid.rowGroups[0].element)
+        XCTAssertEqual(grid.rowGroups.map(\.rows), [0..<2, 2..<3])
+        XCTAssertEqual(grid.rowGroups.map(\.kind), [.body, .body])
     }
 
     func testNestedTablesAreSeparate() throws {
